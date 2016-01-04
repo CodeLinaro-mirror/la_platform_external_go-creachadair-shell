@@ -6,9 +6,13 @@
 // characters that would otherwise be subject to shell evaluation, and the Join
 // function concatenates quoted strings with spaces between them.
 //
-// The relationship between Split and Join is:
+// The relationship between Split and Join is that given
 //
-//     Split(Join(ss)) == ss
+//     fields, ok := Split(Join(ss))
+//
+// the following relationship will hold:
+//
+//     fields == ss && ok
 //
 package shell
 
@@ -37,6 +41,7 @@ type state int
 const (
 	stNone state = iota
 	stBreak
+	stBreakQ
 	stWord
 	stWordQ
 	stSingle
@@ -54,7 +59,6 @@ const (
 	clSingle
 	clDouble
 	clOther
-	clEnd
 )
 
 type action int
@@ -73,9 +77,17 @@ var update = map[state]map[class]struct {
 	stBreak: {
 		clBreak:   {stBreak, drop},
 		clNewline: {stBreak, drop},
-		clQuote:   {stWordQ, drop},
+		clQuote:   {stBreakQ, drop},
 		clSingle:  {stSingle, drop},
 		clDouble:  {stDouble, drop},
+		clOther:   {stWord, push},
+	},
+	stBreakQ: {
+		clBreak:   {stWord, push},
+		clNewline: {stBreak, drop},
+		clQuote:   {stWord, push},
+		clSingle:  {stWord, push},
+		clDouble:  {stWord, push},
 		clOther:   {stWord, push},
 	},
 	stWord: {
@@ -120,6 +132,10 @@ var update = map[state]map[class]struct {
 	},
 }
 
+func init() {
+	update[stNone] = update[stBreak]
+}
+
 var byteClass = map[byte]class{
 	' ':  clBreak,
 	'\t': clBreak,
@@ -137,22 +153,23 @@ func classOf(b byte) class {
 }
 
 // Split partitions s into fields divided on space, tab, and newline
-// characters.  Single and double quotation marks will be handled as described
-// in
+// characters.  Leading and trailing whitespace are discarded before
+// splitting. Single and double quotation marks will be handled as described in
 // http://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html#tag_18_02.
-func Split(s string) []string {
-	buf := bufio.NewReader(strings.NewReader(s))
+//
+// The Boolean flag reports whether the split is "valid", meaning there were no
+// unclosed quotations in the string.
+func Split(s string) ([]string, bool) {
+	buf := bufio.NewReader(strings.NewReader(strings.TrimSpace(s)))
 	var cur bytes.Buffer
 	var ss []string
 
 	pop := func() {
-		if cur.Len() != 0 {
-			ss = append(ss, cur.String())
-			cur.Reset()
-		}
+		ss = append(ss, cur.String())
+		cur.Reset()
 	}
-	st := stBreak
-	for st != stEnd {
+	st := stNone
+	for {
 		c, err := buf.ReadByte()
 		if err == io.EOF {
 			break
@@ -175,8 +192,10 @@ func Split(s string) []string {
 		}
 		st = next.state
 	}
-	pop()
-	return ss
+	if st != stNone {
+		pop()
+	}
+	return ss, st == stNone || st == stWord
 }
 
 func quotable(s string) (hasQ, hasOther bool) {
@@ -190,6 +209,9 @@ func quotable(s string) (hasQ, hasOther bool) {
 // Quote returns a copy of s in which shell metacharacters are quoted to
 // protect them from evaluation.
 func Quote(s string) string {
+	if s == "" {
+		return "''"
+	}
 	hasQ, hasOther := quotable(s)
 	if !hasQ && !hasOther {
 		return s // fast path: nothing needs quotation
