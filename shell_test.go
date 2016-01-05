@@ -142,3 +142,18 @@ func ExampleScanner_Rest() {
 	fmt.Println(string(rest))
 	// Output: found marker; all the remaining stuff
 }
+
+func ExampleScanner_Each() {
+	const input = `a\ b 'c d' "e f's g" stop "go directly to jail"`
+	if err := NewScanner(strings.NewReader(input)).Each(func(tok string) bool {
+		fmt.Println(tok)
+		return tok != "stop"
+	}); err != nil {
+		log.Fatal(err)
+	}
+	// Output:
+	// a b
+	// c d
+	// e f's g
+	// stop
+}

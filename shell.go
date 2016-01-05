@@ -218,6 +218,20 @@ func (s *Scanner) Rest() io.Reader {
 	return s.buf
 }
 
+// Each calls f for each token in the scanner until the input is exhausted, f
+// returns false, or an error occurs.
+func (s *Scanner) Each(f func(tok string) bool) error {
+	for s.Next() {
+		if !f(s.Text()) {
+			return nil
+		}
+	}
+	if err := s.Err(); err != io.EOF {
+		return err
+	}
+	return nil
+}
+
 // Split partitions s into tokens divided on space, tab, and newline characters
 // using a *Scanner.  Leading and trailing whitespace are ignored.
 //
