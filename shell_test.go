@@ -1,7 +1,11 @@
 package shell
 
 import (
+	"fmt"
+	"io/ioutil"
+	"log"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -108,4 +112,33 @@ func TestRoundTrip(t *testing.T) {
 			t.Errorf("Split %+q: got %q, want %q", s, got, test)
 		}
 	}
+}
+
+func ExampleScanner() {
+	const input = `a "free range" exploration of soi\ disant novelties`
+	s := NewScanner(strings.NewReader(input))
+	sum, count := 0, 0
+	for s.Next() {
+		count++
+		sum += len(s.Text())
+	}
+	fmt.Println(len(input), count, sum, s.Complete(), s.Err())
+	// Output: 51 6 43 true EOF
+}
+
+func ExampleScanner_Rest() {
+	const input = `things 'and stuff' %end% all the remaining stuff`
+	s := NewScanner(strings.NewReader(input))
+	for s.Next() {
+		if s.Text() == "%end%" {
+			fmt.Print("found marker; ")
+			break
+		}
+	}
+	rest, err := ioutil.ReadAll(s.Rest())
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(rest))
+	// Output: found marker; all the remaining stuff
 }
