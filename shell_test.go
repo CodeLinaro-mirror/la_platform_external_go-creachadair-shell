@@ -108,6 +108,7 @@ func TestRoundTrip(t *testing.T) {
 		{"--flag=value"},
 		{"m='$USER'", "nop+", "$$"},
 		{`"a" b `, "c"},
+		{"odd's", "bodkins", "x'", "x''", "x\"\"", "$x':y"},
 		{"a=b", "--foo", "${bar}", `\$`},
 		{"cat", "a${b}.txt", "|", "tee", "capture", "2>", "/dev/null"},
 	}
