@@ -68,6 +68,7 @@ func TestSplit(t *testing.T) {
 		{"''", []string{""}, true},
 		{"a ''", []string{"a", ""}, true},
 		{" a \"\" b ", []string{"a", "", "b"}, true},
+		{"'' a", []string{"", "a"}, true},
 
 		// Unbalanced quotation marks and escapes are detected.
 		{"\\", []string{""}, false},
