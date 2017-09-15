@@ -249,11 +249,8 @@ func (s *Scanner) Split() []string {
 // The Boolean flag reports whether the final token is "valid", meaning there
 // were no unclosed quotations in the string.
 func Split(s string) ([]string, bool) {
-	var ss []string
 	sc := NewScanner(strings.NewReader(s))
-	for sc.Next() {
-		ss = append(ss, sc.Text())
-	}
+	ss := sc.Split()
 	return ss, sc.Complete()
 }
 
