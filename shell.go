@@ -232,6 +232,17 @@ func (s *Scanner) Each(f func(tok string) bool) error {
 	return nil
 }
 
+// Split returns the remaining tokens in s, not including the current token if
+// there is one.  Any tokens already consumed are still returned, even if there
+// is an error.
+func (s *Scanner) Split() []string {
+	var tokens []string
+	for s.Next() {
+		tokens = append(tokens, s.Text())
+	}
+	return tokens
+}
+
 // Split partitions s into tokens divided on space, tab, and newline characters
 // using a *Scanner.  Leading and trailing whitespace are ignored.
 //

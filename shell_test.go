@@ -2,6 +2,7 @@ package shell
 
 import (
 	"fmt"
+	"io"
 	"io/ioutil"
 	"log"
 	"reflect"
@@ -98,6 +99,46 @@ func TestSplit(t *testing.T) {
 	}
 }
 
+func TestScannerSplit(t *testing.T) {
+	tests := []struct {
+		in         string
+		want, rest []string
+	}{
+		{"", nil, nil},
+		{" ", nil, nil},
+		{"--", nil, nil},
+		{"a -- b", []string{"a"}, []string{"b"}},
+		{"a b c -- d -- e ", []string{"a", "b", "c"}, []string{"d", "--", "e"}},
+		{`"a b c --" -- "d "`, []string{"a b c --"}, []string{"d "}},
+		{` -- "foo`, nil, []string{"foo"}}, // unterminated
+		{"cmd -flag -- arg1 arg2", []string{"cmd", "-flag"}, []string{"arg1", "arg2"}},
+	}
+	for _, test := range tests {
+		t.Logf("Scanner split input: %q", test.in)
+
+		s := NewScanner(strings.NewReader(test.in))
+		var got, rest []string
+		for s.Next() {
+			if s.Text() == "--" {
+				rest = s.Split()
+				break
+			}
+			got = append(got, s.Text())
+		}
+
+		if s.Err() != io.EOF {
+			t.Errorf("Unexpected scan error: %v", s.Err())
+		}
+
+		if !reflect.DeepEqual(got, test.want) {
+			t.Errorf("Scanner split prefix: got %+q, want %+q", got, test.want)
+		}
+		if !reflect.DeepEqual(rest, test.rest) {
+			t.Errorf("Scanner split suffix: got %+q, want %+q", rest, test.rest)
+		}
+	}
+}
+
 func TestRoundTrip(t *testing.T) {
 	tests := [][]string{
 		nil,
@@ -167,4 +208,21 @@ func ExampleScanner_Each() {
 	// c d
 	// e f's g
 	// stop
+}
+
+func ExampleScanner_Split() {
+	const input = `cmd -flag=t -- foo bar baz`
+
+	s := NewScanner(strings.NewReader(input))
+	for s.Next() {
+		if s.Text() == "--" {
+			fmt.Println("** Args:", strings.Join(s.Split(), ", "))
+		} else {
+			fmt.Println(s.Text())
+		}
+	}
+	// Output:
+	// cmd
+	// -flag=t
+	// ** Args: foo, bar, baz
 }
