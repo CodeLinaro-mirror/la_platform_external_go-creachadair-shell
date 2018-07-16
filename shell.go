@@ -255,11 +255,20 @@ func Split(s string) ([]string, bool) {
 }
 
 func quotable(s string) (hasQ, hasOther bool) {
-	for i := 0; i < len(s); i++ {
-		hasQ = hasQ || s[i] == '\''
-		hasOther = hasOther || strings.IndexByte(allQuote, s[i]) >= 0
+	const (
+		quote = 1
+		other = 2
+		all   = quote + other
+	)
+	var v uint
+	for i := 0; i < len(s) && v < all; i++ {
+		if s[i] == '\'' {
+			v |= quote
+		} else if strings.IndexByte(allQuote, s[i]) >= 0 {
+			v |= other
+		}
 	}
-	return
+	return v&quote != 0, v&other != 0
 }
 
 // Quote returns a copy of s in which shell metacharacters are quoted to
