@@ -274,6 +274,13 @@ func quotable(s string) (hasQ, hasOther bool) {
 // Quote returns a copy of s in which shell metacharacters are quoted to
 // protect them from evaluation.
 func Quote(s string) string {
+	var buf bytes.Buffer
+	return quote(s, &buf)
+}
+
+// quote implements quotation, using the provided buffer as scratch space.  The
+// existing contents of the buffer are clobbered.
+func quote(s string, buf *bytes.Buffer) string {
 	if s == "" {
 		return "''"
 	}
@@ -282,7 +289,7 @@ func Quote(s string) string {
 		return s // fast path: nothing needs quotation
 	}
 
-	var buf bytes.Buffer
+	buf.Reset()
 	inq := false
 	for i := 0; i < len(s); i++ {
 		ch := s[i]
@@ -308,8 +315,9 @@ func Quote(s string) string {
 // strings separated by spaces.
 func Join(ss []string) string {
 	quoted := make([]string, len(ss))
+	var buf bytes.Buffer
 	for i, s := range ss {
-		quoted[i] = Quote(s)
+		quoted[i] = quote(s, &buf)
 	}
 	return strings.Join(quoted, " ")
 }
