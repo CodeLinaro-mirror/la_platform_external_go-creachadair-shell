@@ -25,7 +25,7 @@ import (
 
 // These characters must be quoted to escape special meaning.  This list
 // doesn't include the single quote.
-const mustQuote = "|^;&<>()$\\\"\t\n`"
+const mustQuote = "|&;<>()$`\\\"\t\n"
 
 // These characters should be quoted to escape special meaning, since in some
 // contexts they are special (e.g., "x=y" in command position, "*" for globs).
