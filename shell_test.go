@@ -11,9 +11,8 @@ import (
 )
 
 func TestQuote(t *testing.T) {
-	tests := []struct {
-		in, want string
-	}{
+	type testCase struct{ in, want string }
+	tests := []testCase{
 		{"", "''"},            // empty is special
 		{"abc", "abc"},        // nothing to quote
 		{"--flag", "--flag"},  // "
@@ -29,6 +28,14 @@ func TestQuote(t *testing.T) {
 		{`a='b`, `'a='\''b'`}, // "
 		{`a=b'`, `'a=b'\'`},   // "
 	}
+	// Verify that all the designated special characters get quoted.
+	for _, c := range shouldQuote + mustQuote {
+		tests = append(tests, testCase{
+			in:   string(c),
+			want: fmt.Sprintf(`'%c'`, c),
+		})
+	}
+
 	for _, test := range tests {
 		got := Quote(test.in)
 		if got != test.want {
