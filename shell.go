@@ -190,7 +190,7 @@ func (s *Scanner) Next() bool {
 		case emit:
 			return true // s.cur has a complete token
 		case drop:
-			break
+			continue
 		default:
 			panic("unknown action")
 		}
