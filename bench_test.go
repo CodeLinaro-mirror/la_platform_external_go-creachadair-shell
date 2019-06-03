@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"strings"
 	"testing"
 
 	"bitbucket.org/creachadair/shell"
@@ -67,8 +68,10 @@ func BenchmarkSplit(b *testing.B) {
 	for _, n := range lens {
 		b.Run(fmt.Sprintf("len_%d", n), func(b *testing.B) {
 			for i := 0; i < b.N; i++ {
-				shell.Split(input[:n])
+				shell.NewScanner(strings.NewReader(input[:n])).Each(ignore)
 			}
 		})
 	}
 }
+
+func ignore(string) bool { return true }
