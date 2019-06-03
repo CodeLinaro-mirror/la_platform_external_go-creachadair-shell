@@ -81,62 +81,62 @@ var update = [...][]struct {
 	state
 	action
 }{
-	{}, // stNone
-	{ // stBreak
-		{stBreak, drop},  // clBreak
-		{stBreak, drop},  // clNewline
-		{stBreakQ, drop}, // clQuote
-		{stSingle, drop}, // clSingle
-		{stDouble, drop}, // clDouble
-		{stWord, push},   // clOther
+	stNone: {},
+	stBreak: {
+		clBreak:   {stBreak, drop},
+		clNewline: {stBreak, drop},
+		clQuote:   {stBreakQ, drop},
+		clSingle:  {stSingle, drop},
+		clDouble:  {stDouble, drop},
+		clOther:   {stWord, push},
 	},
-	{ // stBreakQ
-		{stWord, push},
-		{stBreak, drop},
-		{stWord, push},
-		{stWord, push},
-		{stWord, push},
-		{stWord, push},
+	stBreakQ: {
+		clBreak:   {stWord, push},
+		clNewline: {stBreak, drop},
+		clQuote:   {stWord, push},
+		clSingle:  {stWord, push},
+		clDouble:  {stWord, push},
+		clOther:   {stWord, push},
 	},
-	{ // stWord
-		{stBreak, emit},
-		{stBreak, emit},
-		{stWordQ, drop},
-		{stSingle, drop},
-		{stDouble, drop},
-		{stWord, push},
+	stWord: {
+		clBreak:   {stBreak, emit},
+		clNewline: {stBreak, emit},
+		clQuote:   {stWordQ, drop},
+		clSingle:  {stSingle, drop},
+		clDouble:  {stDouble, drop},
+		clOther:   {stWord, push},
 	},
-	{ // stWordQ
-		{stWord, push},
-		{stWord, drop},
-		{stWord, push},
-		{stWord, push},
-		{stWord, push},
-		{stWord, push},
+	stWordQ: {
+		clBreak:   {stWord, push},
+		clNewline: {stWord, drop},
+		clQuote:   {stWord, push},
+		clSingle:  {stWord, push},
+		clDouble:  {stWord, push},
+		clOther:   {stWord, push},
 	},
-	{ // stSingle
-		{stSingle, push},
-		{stSingle, push},
-		{stSingle, push},
-		{stWord, drop},
-		{stSingle, push},
-		{stSingle, push},
+	stSingle: {
+		clBreak:   {stSingle, push},
+		clNewline: {stSingle, push},
+		clQuote:   {stSingle, push},
+		clSingle:  {stWord, drop},
+		clDouble:  {stSingle, push},
+		clOther:   {stSingle, push},
 	},
-	{ // stDouble
-		{stDouble, push},
-		{stDouble, push},
-		{stDoubleQ, drop},
-		{stDouble, push},
-		{stWord, drop},
-		{stDouble, push},
+	stDouble: {
+		clBreak:   {stDouble, push},
+		clNewline: {stDouble, push},
+		clQuote:   {stDoubleQ, drop},
+		clSingle:  {stDouble, push},
+		clDouble:  {stWord, drop},
+		clOther:   {stDouble, push},
 	},
-	{ // stDoubleQ
-		{stDouble, xpush},
-		{stDouble, drop},
-		{stDouble, push},
-		{stDouble, xpush},
-		{stDouble, push},
-		{stDouble, xpush},
+	stDoubleQ: {
+		clBreak:   {stDouble, xpush},
+		clNewline: {stDouble, drop},
+		clQuote:   {stDouble, push},
+		clSingle:  {stDouble, xpush},
+		clDouble:  {stDouble, push},
+		clOther:   {stDouble, xpush},
 	},
 }
 
