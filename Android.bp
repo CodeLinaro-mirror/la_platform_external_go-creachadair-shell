@@ -1,0 +1,8 @@
+// Needed by Go runextractor.
+bootstrap_go_package {
+    name: "creachadair-shell",
+    pkgPath: "bitbucket.org/creachadair/shell",
+    srcs: [
+        "shell.go",
+    ],
+}
