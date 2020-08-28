@@ -5,9 +5,10 @@ import (
 	"io"
 	"io/ioutil"
 	"log"
-	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestQuote(t *testing.T) {
@@ -100,8 +101,8 @@ func TestSplit(t *testing.T) {
 		if ok != test.ok {
 			t.Errorf("Split %#q: got valid=%v, want %v", test.in, ok, test.ok)
 		}
-		if !reflect.DeepEqual(got, test.want) {
-			t.Errorf("Split %#q: got %+q, want %+q", test.in, got, test.want)
+		if diff := cmp.Diff(test.want, got); diff != "" {
+			t.Errorf("Split %#q: (-want, +got)\n%s", test.in, diff)
 		}
 	}
 }
@@ -137,11 +138,11 @@ func TestScannerSplit(t *testing.T) {
 			t.Errorf("Unexpected scan error: %v", s.Err())
 		}
 
-		if !reflect.DeepEqual(got, test.want) {
-			t.Errorf("Scanner split prefix: got %+q, want %+q", got, test.want)
+		if diff := cmp.Diff(test.want, got); diff != "" {
+			t.Errorf("Scanner split prefix: (-want, +got)\n%s", diff)
 		}
-		if !reflect.DeepEqual(rest, test.rest) {
-			t.Errorf("Scanner split suffix: got %+q, want %+q", rest, test.rest)
+		if diff := cmp.Diff(test.rest, rest); diff != "" {
+			t.Errorf("Scanner split suffix: (-want, +got)\n%s", diff)
 		}
 	}
 }
@@ -167,8 +168,8 @@ func TestRoundTrip(t *testing.T) {
 		if !ok {
 			t.Errorf("Split %+q: should be valid, but is not", s)
 		}
-		if !reflect.DeepEqual(got, test) {
-			t.Errorf("Split %+q: got %q, want %q", s, got, test)
+		if diff := cmp.Diff(test, got); diff != "" {
+			t.Errorf("Split %+q: (-want, +got)\n%s", s, diff)
 		}
 	}
 }
