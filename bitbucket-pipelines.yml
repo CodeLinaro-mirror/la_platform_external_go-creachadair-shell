@@ -30,3 +30,6 @@ pipelines:
     - step:
         image: golang:1.16
         <<: *Verify
+    - step:
+        image: golang:1.17
+        <<: *Verify
