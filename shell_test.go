@@ -3,7 +3,6 @@ package shell
 import (
 	"fmt"
 	"io"
-	"io/ioutil"
 	"log"
 	"strings"
 	"testing"
@@ -195,7 +194,7 @@ func ExampleScanner_Rest() {
 			break
 		}
 	}
-	rest, err := ioutil.ReadAll(s.Rest())
+	rest, err := io.ReadAll(s.Rest())
 	if err != nil {
 		log.Fatal(err)
 	}
