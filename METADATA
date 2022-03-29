@@ -1,13 +1,15 @@
 name: "go-creachadair-stringset"
-description:
-    "The shell package implements basic shell command-line splitting."
-
+description: "The shell package implements basic shell command-line splitting."
 third_party {
   url {
     type: GIT
     value: "https://bitbucket.org/creachadair/shell.git"
   }
-  version: "v0.0.6"
-  last_upgrade_date { year: 2019 month: 06 day: 03 }
+  version: "v0.0.7"
   license_type: NOTICE
+  last_upgrade_date {
+    year: 2022
+    month: 3
+    day: 29
+  }
 }
