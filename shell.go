@@ -8,12 +8,11 @@
 //
 // The relationship between Split and Join is that given
 //
-//     fields, ok := Split(Join(ss))
+//	fields, ok := Split(Join(ss))
 //
 // the following relationship will hold:
 //
-//     fields == ss && ok
-//
+//	fields == ss && ok
 package shell
 
 import (
@@ -76,7 +75,6 @@ const (
 // 1. The state and action values must be small integers.
 // 2. The update table must completely cover the state values.
 // 3. Each action slice must completely cover the action values.
-//
 var update = [...][]struct {
 	state
 	action
